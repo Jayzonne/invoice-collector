@@ -65,4 +65,4 @@ python -m pytest -q          # tests (dont un faux espace client local piloté p
 python run.py --run --force --headed
 ```
 
-Chaque push lance les tests sous Windows et Linux, puis construit l'exécutable. Une étiquette `vX.Y.Z` publie une version avec le `.exe`.
+Chaque push lance les tests sous Windows et Linux, puis construit l'exécutable. Chaque push sur `main` publie (ou met à jour) la version indiquée dans `src/invoice_collector/__init__.py`, avec le `.exe` en téléchargement.
