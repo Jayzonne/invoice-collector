@@ -1,0 +1,91 @@
+# Configuration d'Invoice Collector
+# Copiée dans %LOCALAPPDATA%\InvoiceCollector\config.yaml à l'installation.
+# Les chemins de destination sont relatifs à cloud_root.
+# Variables disponibles dans "dest" et "name" : {date} (AAAA-MM-JJ), {year}, {month}, {day}
+
+cloud_root: 'C:\LACIE\Cloud\RICHARD Jason'
+
+# Dossier pour les PDF dont la date ou le type n'ont pas pu être reconnus
+inbox: '00 - A trier'
+
+# Ne relance pas une collecte complète si la dernière a eu lieu il y a moins de X heures
+min_interval_hours: 20
+
+# Navigateur utilisé : msedge (installé d'office sous Windows) ou chrome
+browser_channel: msedge
+
+# Nombre maximum de nouveaux documents par site et par exécution
+max_new_per_site: 12
+
+# Arrête de parcourir un site après N documents déjà connus d'affilée
+stop_after_known: 3
+
+# Temps laissé pour se connecter à la main quand une connexion est nécessaire (minutes)
+login_wait_minutes: 10
+
+sites:
+  orange:
+    name: Orange
+    enabled: true
+    # Page d'entrée. Lors du --setup, l'adresse de la page des factures est mémorisée.
+    start_url: 'https://espace-client.orange.fr/facture-paiement'
+    login_markers: ['login.orange.fr', '/auth', 'connexion']
+    link_patterns: ['t[ée]l[ée]charger', 'pdf', 'facture']
+    date_patterns:
+      - '(?i)facture du\s+(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+      - '(?i)date de (?:la )?facture\s*:?\s*(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+      - '(?i)factur[ée]e? le\s+(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+    rules:
+      - match: '(?i)livebox|fibre|internet|box'
+        dest: '06 - Telecom et abonnements\[2025-02-02] Orange\Facture\{year}'
+        name: '[{date}] Facture internet.pdf'
+      - match: '.'
+        dest: '06 - Telecom et abonnements\[2025-02-02] Orange\Facture\{year}'
+        name: '[{date}] Facture mobile.pdf'
+
+  totalenergies:
+    name: TotalEnergies
+    enabled: true
+    start_url: 'https://www.totalenergies.fr/clients/mon-espace-client'
+    login_markers: ['connexion', 'login', '/auth']
+    link_patterns: ['t[ée]l[ée]charger', 'pdf', 'facture']
+    date_patterns:
+      - '(?i)facture du\s+(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+      - '(?i)date (?:de|d.)\s*(?:la )?facture\s*:?\s*(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+      - '(?i)[ée]mise? le\s+(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+    rules:
+      - match: '.'
+        dest: '04 - Vie residentielle\[2024-12-17] Toulouse - 7 allee pierre de saint-roman\Energie\{year}'
+        name: '[{date}] Facture electricite.pdf'
+
+  promologis:
+    name: Promologis
+    enabled: true
+    start_url: 'https://www.promologis.fr'
+    login_markers: ['connexion', 'login', '/auth']
+    link_patterns: ['t[ée]l[ée]charger', 'pdf', 'quittance', 'avis']
+    date_patterns:
+      - '(?i)quittance[^\n]{0,40}?(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+      - '(?i)du\s+(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+    rules:
+      - match: '(?i)quittance'
+        dest: '04 - Vie residentielle\[2024-12-17] Toulouse - 7 allee pierre de saint-roman\Loyer\{year}'
+        name: '[{year}-{month}-01] Quittance du loyer.pdf'
+      - match: '(?i)avis d.?[ée]ch[ée]ance'
+        dest: '04 - Vie residentielle\[2024-12-17] Toulouse - 7 allee pierre de saint-roman\Loyer\{year}'
+        name: '[{date}] Avis d echeance.pdf'
+
+  accenture:
+    name: Accenture (PeopleDoc)
+    enabled: true
+    # Adresse de ton coffre-fort PeopleDoc : elle sera mémorisée au --setup
+    start_url: 'https://www.peopledoc.com'
+    login_markers: ['login', 'signin', 'sso', 'auth', 'connexion']
+    link_patterns: ['t[ée]l[ée]charger', 'download', 'pdf', 'bulletin', 'paie']
+    date_patterns:
+      - '(?i)p[ée]riode\s*(?:du)?\s*\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4}\s*au\s*(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+      - '(?i)paiement\s*(?:le)?\s*:?\s*(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
+    rules:
+      - match: '(?i)bulletin|salaire|net [àa] payer'
+        dest: '02 - Carriere et education\Carriere professionnelle\[2026-20XX] Accenture\Salaire\{year}'
+        name: '[{year}-{month}-28] Bulletin de paie.pdf'
