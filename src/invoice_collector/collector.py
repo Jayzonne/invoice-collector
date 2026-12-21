@@ -217,9 +217,26 @@ class Collector:
         page.on("download", on_download)
         try:
             frame.locator(f"[data-ic='{cand['id']}']").first.click(timeout=10000)
-            deadline = time.time() + 25
-            while not captured and time.time() < deadline:
+            start = time.time()
+            while not captured and time.time() - start < 25:
                 page.wait_for_timeout(500)
+                if set(self.ctx.pages) - before and time.time() - start > 5:
+                    break  # un onglet s'est ouvert sans livrer de PDF exploitable : on passe au secours
+            if not captured:
+                # Secours : certains navigateurs (Edge sans fenêtre) n'exposent pas le PDF d'un nouvel onglet.
+                urls = [p.url for p in set(self.ctx.pages) - before]
+                if href and not href.lower().startswith(("javascript:", "#")):
+                    urls.append(urljoin(frame.url, href))
+                for u in urls:
+                    if not u.startswith("http"):
+                        continue
+                    try:
+                        body = self.ctx.request.get(u).body()
+                    except PWError:
+                        continue
+                    if is_pdf(body):
+                        captured.append(body)
+                        break
         except PWError as e:
             log.debug("clic impossible sur %s : %s", cand.get("label"), e)
         finally:
