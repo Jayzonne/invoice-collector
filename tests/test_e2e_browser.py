@@ -17,6 +17,7 @@ PDFS = {
     "/f/jan.pdf": make_pdf("Facture du 02/01/2026", "Livebox Fibre"),
     "/f/feb": make_pdf("Facture du 02/02/2026", "Livebox Fibre"),
     "/f/mob": make_pdf("Facture du 22/01/2026", "Forfait mobile"),
+    "/f/mar": make_pdf("Facture du 02/03/2026", "Livebox Fibre"),
     "/f/old.pdf": make_pdf("Facture du 02/12/2025", "Livebox Fibre"),
 }
 
@@ -25,6 +26,7 @@ LIST = """<html><body><h1>Mes factures</h1>
 <button onclick="fetch('/f/feb').then(r=>r.blob()).then(b=>{const a=document.createElement('a');
  a.href=URL.createObjectURL(b);a.download='feb.pdf';document.body.appendChild(a);a.click();})">PDF février</button>
 <a href="/view?f=mob" target="_blank">Voir la facture mobile</a>
+<button onclick="location.href='/f/mar'">Télécharger mars</button>
 <a href="/f/old.pdf">Télécharger décembre</a>
 <a href="/aide">Aide</a>
 </body></html>"""
@@ -93,7 +95,7 @@ def test_full_flow(cfg, server, tmp_path, monkeypatch, pdf):
     assert res.error is None, res.error
     names = sorted(p.name for p in res.new)
     assert names == ["[2026-01-02] Facture internet.pdf", "[2026-01-22] Facture mobile.pdf",
-                     "[2026-02-02] Facture internet.pdf"], names
+                     "[2026-02-02] Facture internet.pdf", "[2026-03-02] Facture internet.pdf"], names
     assert all("2026" == p.parent.name for p in res.new)
     assert res.known >= 1 and not res.unsorted
 

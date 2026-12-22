@@ -191,10 +191,12 @@ class Collector:
             except PWError:
                 pass
         captured: list[bytes] = []
+        pdf_urls: list[str] = []
 
         def on_response(resp):
             try:
                 if "pdf" in (resp.headers.get("content-type") or "").lower():
+                    pdf_urls.append(resp.url)
                     b = resp.body()
                     if is_pdf(b):
                         captured.append(b)
@@ -224,7 +226,9 @@ class Collector:
                     break  # un onglet s'est ouvert sans livrer de PDF exploitable : on passe au secours
             if not captured:
                 # Secours : certains navigateurs (Edge sans fenêtre) n'exposent pas le PDF d'un nouvel onglet.
-                urls = [p.url for p in set(self.ctx.pages) - before]
+                urls = pdf_urls + [p.url for p in set(self.ctx.pages) - before]
+                if page.url != list_url:
+                    urls.append(page.url)
                 if href and not href.lower().startswith(("javascript:", "#")):
                     urls.append(urljoin(frame.url, href))
                 for u in urls:

@@ -196,10 +196,12 @@ def fetch(ctx, page, frame, cand) -> bytes | None:
         except Exception:
             pass
     got: list[bytes] = []
+    pdf_urls: list[str] = []
 
     def on_response(r):
         try:
             if "pdf" in (r.headers.get("content-type") or "").lower():
+                pdf_urls.append(r.url)
                 b = r.body()
                 if is_pdf(b):
                     got.append(b)
@@ -227,7 +229,9 @@ def fetch(ctx, page, frame, cand) -> bytes | None:
             if set(ctx.pages) - before and time.time() - start > 5:
                 break
         if not got:
-            urls = [p.url for p in set(ctx.pages) - before]
+            urls = pdf_urls + [p.url for p in set(ctx.pages) - before]
+            if page.url != list_url:
+                urls.append(page.url)
             if real_href:
                 urls.append(urljoin(frame.url, href))
             for u in urls:
