@@ -76,12 +76,13 @@ sites:
         name: '[{date}] Avis d echeance.pdf'
 
   accenture:
-    name: Accenture (PeopleDoc)
+    name: Accenture (myPeopleDoc)
     enabled: true
-    # Adresse de ton coffre-fort PeopleDoc : elle sera mémorisée au --setup
-    start_url: 'https://www.peopledoc.com'
-    login_markers: ['login', 'signin', 'sso', 'auth', 'connexion']
-    link_patterns: ['t[ée]l[ée]charger', 'download', 'pdf', 'bulletin', 'paie']
+    # myPeopleDoc est protégé par hCaptcha : ce site passe par le navigateur Camouwolf de Janus.
+    # Tu cliques toi-même sur « Log in » quand la session expire ; elle est ensuite conservée.
+    engine: camouwolf
+    camouwolf_python: 'C:\Users\Jayzonne\Janus\JanusV2\runtime\venv\Scripts\python.exe'
+    start_url: 'https://www.mypeopledoc.com/#/login'
     date_patterns:
       - '(?i)p[ée]riode\s*(?:du)?\s*\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4}\s*au\s*(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'
       - '(?i)paiement\s*(?:le)?\s*:?\s*(\d{1,2}[/ .-]\d{1,2}[/ .-]\d{4})'

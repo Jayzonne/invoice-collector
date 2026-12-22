@@ -27,6 +27,14 @@ Quand un site te déconnecte :
 - si tu as enregistré tes identifiants (menu → 3, ou `invoice-collector.exe --set-credentials orange`), il remplit lui-même le formulaire. Les identifiants sont stockés dans le **Gestionnaire d'identification Windows**, jamais dans un fichier ;
 - sinon, ou si le site demande un code SMS ou un captcha, une fenêtre s'ouvre et un message te demande de te connecter. La collecte reprend toute seule dès que c'est fait (10 minutes maximum).
 
+## myPeopleDoc (bulletins Accenture) avec Camouwolf
+
+myPeopleDoc est protégé par hCaptcha. Ce site passe donc par **Camouwolf**, le navigateur installé dans Janus (`engine: camouwolf` dans `config.yaml`), avec un profil et une empreinte d'appareil fixes pour que la session dure.
+
+- Le script `scripts/peopledoc_camouwolf.py` tourne avec le Python de Janus (`camouwolf_python`). L'exécutable l'embarque et le lance tout seul.
+- Il ne passe jamais le contrôle à ta place : quand la session expire, une fenêtre s'ouvre avec tes identifiants préremplis (s'ils sont enregistrés), tu cliques sur « Log in » et tu fais le contrôle s'il apparaît.
+- Test manuel : `python.exe peopledoc_camouwolf.py --login` puis `python.exe peopledoc_camouwolf.py --run --out C:\temp\paie`.
+
 ## Commandes
 
 ```

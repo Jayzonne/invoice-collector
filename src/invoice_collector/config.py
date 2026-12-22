@@ -53,6 +53,8 @@ class Site:
     date_patterns: list[str] = field(default_factory=list)
     rules: list[Rule] = field(default_factory=list)
     download_selector: str | None = None
+    engine: str = "default"  # "camouwolf" : navigateur externe via le Python de Janus
+    camouwolf_python: str | None = None
 
 
 @dataclass
@@ -100,6 +102,8 @@ def load_config(path: Path | None = None) -> Config:
             date_patterns=s.get("date_patterns", []),
             rules=rules,
             download_selector=s.get("download_selector"),
+            engine=s.get("engine", "default"),
+            camouwolf_python=s.get("camouwolf_python"),
         )
     return Config(
         cloud_root=Path(native_path(str(raw["cloud_root"]))),

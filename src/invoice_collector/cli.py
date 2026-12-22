@@ -80,9 +80,22 @@ def cmd_run(args) -> int:
     if not wait_for_cloud(cfg, 5 if args.at_startup else 0.01):
         notify.toast("Invoice Collector", f"Dossier Cloud introuvable : {cfg.cloud_root}")
         return 2
+    from . import external
+
+    sites = selected_sites(cfg, args.site)
+    builtin = [s for s in sites if s.engine != "camouwolf"]
+    results = []
     with RunLock():
-        with Collector(cfg, state, headed=args.headed) as c:
-            results = c.run(selected_sites(cfg, args.site), full=args.full)
+        if builtin:
+            with Collector(cfg, state, headed=args.headed) as c:
+                results += c.run(builtin, full=args.full)
+        for site in (s for s in sites if s.engine == "camouwolf"):
+            try:
+                results.append(external.collect(cfg, state, site))
+            except Exception as e:
+                log.exception("%s : erreur", site.name)
+                from .collector import SiteResult
+                results.append(SiteResult(site.key, error=str(e)))
         if not args.site:
             state.mark_run()
         state.save()
@@ -100,9 +113,18 @@ def cmd_setup(args) -> int:
 
     cfg = load_config()
     state = State()
-    with RunLock(), Collector(cfg, state, headed=True) as c:
-        for site in selected_sites(cfg, args.site):
-            c.learn(site)
+    from . import external
+
+    sites = selected_sites(cfg, args.site)
+    builtin = [s for s in sites if s.engine != "camouwolf"]
+    with RunLock():
+        if builtin:
+            with Collector(cfg, state, headed=True) as c:
+                for site in builtin:
+                    c.learn(site)
+        for site in (s for s in sites if s.engine == "camouwolf"):
+            print(f"\n=== {site.name} (navigateur Camouwolf) ===")
+            external.login(cfg, site)
     print("\nConfiguration terminée. Les sessions sont mémorisées dans le navigateur de l'outil.")
     return 0
 

@@ -36,7 +36,7 @@ jobs:
       - name: PyInstaller
         run: >
           pyinstaller --onefile --name invoice-collector --paths src
-          --add-data "config.example.yaml;."
+          --add-data "config.example.yaml;." --add-data "scripts/peopledoc_camouwolf.py;scripts"
           --collect-all playwright --collect-submodules keyring
           --hidden-import keyring.backends.Windows
           run.py
